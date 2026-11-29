@@ -1,5 +1,6 @@
 services:
   litellm:
+    profiles: [parked]
     build:
       context: .
       args:
@@ -7,7 +8,7 @@ services:
     extends:
       file: app/docker-compose.yml
       service: litellm
-    restart: always
+    restart: "no"
     #########################################
     ## Uncomment these lines to start proxy with a config.yaml file ##
     # volumes:
@@ -40,8 +41,9 @@ services:
       - "traefik.http.routers.litellm.tls.certresolver=dnsresolver"
  
   db:
+    profiles: [parked]
     image: postgres:16
-    restart: always
+    restart: "no"
     environment:
       POSTGRES_DB: litellm
       POSTGRES_USER: llmproxy
@@ -57,6 +59,7 @@ services:
       retries: 10
   
   prometheus:
+    profiles: [parked]
     image: prom/prometheus
     volumes:
       - prometheus_data:/prometheus
@@ -67,7 +70,7 @@ services:
       - '--config.file=/etc/prometheus/prometheus.yml'
       - '--storage.tsdb.path=/prometheus'
       - '--storage.tsdb.retention.time=15d'
-    restart: always
+    restart: "no"
 
 volumes:
   prometheus_data:

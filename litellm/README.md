@@ -1,14 +1,16 @@
 # LiteLLM backup-gated updates
 
-## Current deployment (2026-11-15)
+## Parked deployment
 
-Production remains **1.107.0**, from a verified unattended October update. The app
+LiteLLM and its dedicated PostgreSQL and Prometheus are stopped with restart disabled. The full stack requires the explicit `parked` profile; do not deploy the app-image fragment by itself. WUD LiteLLM AUTO is off.
+
+The last deployed version was **1.107.0**, from a verified unattended October update. The app
 fragment currently uses `main-stable`, as persisted by WUD; it is not pinned to
 the old digest mentioned in the historical rollout below. The installed local
 image ID is `sha256:c7cafa430f1079e934a41bea54910df49936d9238d32236eca3afaa2142965a0`.
 GHCR removed its historical index, so retained local images/backups are important.
 See [registry workaround, native 48h image-age delay and TLS blocker](../wud/README.md#registry-retention-workaround-and-native-48h-delay-2026-11-15).
-No app/database update was performed during this maintenance.
+The prior TLS renewal failure is unresolved.
 
 ## Historical deployed decision (2026-10-18)
 

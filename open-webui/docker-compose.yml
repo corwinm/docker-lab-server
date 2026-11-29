@@ -1,7 +1,8 @@
 services:
   openwebui:
+    profiles: [parked]
     image: ghcr.io/open-webui/open-webui:main
-    restart: always
+    restart: "no"
     ports:
       - "3000:8080"
     volumes:

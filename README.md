@@ -8,15 +8,16 @@ This server runs Ubuntu 24 as a virtual machine on my Proxmox server.
 
 ## Services
 
-These are the services currently configured and running on this server.
+- Traefik — reverse proxy and TLS provider.
+- Portainer CE — Docker management dashboard.
+- WUD and its socket proxy — Discord update notifications. Only cAdvisor and Node Exporter deploy unattended; Traefik and Portainer are notification-only, and WUD and its proxy do not update themselves.
+- Node Exporter and cAdvisor — host and container metrics collected by the separate observability Pi.
 
-- Traefik - Reverse proxy and tls provider.
-- Portainer - Dashboard to view and manage running containers.
-- LiteLLM - LLM Proxy Server.
-- OpenWeb-UI - LLM Chat Client
-- WUD - Discord update notifications; automatic updates limited to cAdvisor, Node Exporter and backup-gated LiteLLM.
-- Node Exporter and cAdvisor - Host and container metrics collected by the
-  separate observability Pi.
+## Parked services
+
+LiteLLM, its dedicated PostgreSQL and Prometheus, and Open WebUI are stopped. Their Compose definitions and data are retained. Ordinary Compose startup does not select these services; neither stack restarts automatically. A deliberate restore requires reviewing the saved images, configuration and dependencies, then running `docker compose --profile parked up -d` from the corresponding directory. Explicitly targeting a profiled service can also start it. Do not use `down -v`.
+
+Watchtower and ExcaliDash are retired; their stopped containers and retained data are not part of routine startup.
 
 ## Planned Additions
 

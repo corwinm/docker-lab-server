@@ -1,6 +1,6 @@
 # WUD: Docker VM updates
 
-WUD scans running containers hourly and sends batched Discord notifications once per detected update. Automatic deployment is explicitly opt-in: **cAdvisor and Node Exporter** include `dockercompose.exporters`; only the **LiteLLM app** includes the separate backup-gated `dockercompose.litellm` trigger. Databases, other applications, routing services, WUD itself and stopped containers remain manual.
+WUD scans running containers hourly and sends batched Discord notifications. Automatic deployment is limited to **cAdvisor and Node Exporter** through `dockercompose.exporters` at a 48h image-age delay. Traefik and Portainer are notification-only, and WUD and its proxy do not update themselves. LiteLLM and its dependencies are parked; the backup-gated LiteLLM Compose trigger remains configured with AUTO=false.
 
 ## Automatic exporter updates
 
@@ -22,7 +22,7 @@ ssh -N -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -J pi@192.168.1.2 -L 3001:127.
 
 Open http://localhost:3001. Username is corwin. Bootstrap credentials and the Discord webhook URL are stored only in ignored mode-600 `.env`; retrieve credentials privately, never through chat. Change the bootstrap password through your WUD profile. Preserve ignored `store/` SQLite state during upgrades. `.env.example` contains blank secret fields, not working credentials.
 
-Notifications use Discord #home. A real WUD notification was read back there during setup. Notifications do not mean an application was deployed: only the two approved exporters and backup-gated LiteLLM app have update triggers.
+Notifications use Discord #home. A real WUD notification was read back there during setup. Notifications do not mean an application was deployed. Only the two exporters are eligible for unattended updates.
 
 ## Retired projects
 
@@ -34,9 +34,9 @@ WUD performed a real cAdvisor update from v0.60.5 to v0.60.6, persisted the Comp
 
 On this Snap Docker host, `no-new-privileges` prevented the socket-proxy entrypoint from executing; the option was omitted after reproducing that failure. The isolated proxy network remains in place.
 
-## Backup-gated LiteLLM automation
+## Historical backup-gated LiteLLM automation
 
-The approved app-only rollout completed through WUD from 1.82.3 to 1.106.0. `dockercompose.litellm` is default-excluded, AUTO=true, backup/health rollback enabled and prune=false. Its synchronous HTTP pre-hook must successfully dump and restore-check PostgreSQL before every transaction; the HTTP trigger itself remains AUTO=false/default-excluded. The proxy retains EXEC=0. Only the app-image fragment is writable, not PostgreSQL or Prometheus. All eight monitored containers were checked; exactly the two exporters and LiteLLM app have updater associations.
+The approved app-only rollout completed through WUD from 1.82.3 to 1.106.0. At that time, `dockercompose.litellm` was default-excluded, AUTO=true, backup/health rollback enabled and prune=false. Its synchronous HTTP pre-hook must successfully dump and restore-check PostgreSQL before every transaction; the HTTP trigger itself remains AUTO=false/default-excluded. The proxy retains EXEC=0. Only the app-image fragment is writable, not PostgreSQL or Prometheus. All eight monitored containers were checked; exactly the two exporters and LiteLLM app have updater associations.
 
 A genuine available update returned HTTP 500 with the gate stopped; every container ID/image/state and the image fragment remained identical. After gate restart, a fresh backup preceded a real successful update. Readiness, liveliness, authenticated model listing and Docker health passed, with no provider inference. The source image fragment was explicitly pinned to the deployed immutable digest after the first digest-only update retained its floating tag. WUD never commits or pushes Git changes.
 
@@ -83,12 +83,9 @@ window ended `2026-11-14T01:27:10.886Z`: it is already eligible, not cooling.
 Deterministic tests of the actual installed WUD model prove suppression before
 48h, eligibility at/after 48h, unchanged candidates, and missing/invalid dates.
 
-During maintenance both Compose updater triggers were temporarily AUTO=false.
-They return to AUTO=true only after scoped associations, discovery, delay tests
-and backup-gate health are checked. The exact automatic allowlist remains
-`cadvisor`, `node_exporter`, `litellm-litellm-1`; other five monitored containers
-remain notification-only. LiteLLM's source now explicitly selects the already
-effective persisted `batch` mode; its synchronous backup hook is unchanged.
+The 48h delay remains configured. Only `cadvisor` and `node_exporter` now
+update automatically. LiteLLM stays parked with AUTO=false; retain the scoped
+`batch` configuration and its backup hook for a deliberate future recovery.
 
 WUD's unattended October update persisted `main-stable` in the writable app
 fragment. That deliberate drift is retained and committed; do not pin it to the
